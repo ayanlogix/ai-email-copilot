@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Email Copilot</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-glow"></div>
+        <img src="icon.png" class="brand-logo" alt="Logo">
+        <span class="brand-title">AI COPILOT</span>
+        <span class="version-tag">v2.0</span>
+      </div>
+      <div class="controls">
+        <button id="settings-toggle" class="icon-btn" title="API Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <!-- 1. Settings Panel -->
+      <section id="settings-panel" class="panel hidden">
+        <h2 class="panel-title">API Settings</h2>
+        <p class="panel-desc">Configure your OpenAI API key to enable cloud AI, or run locally on your device for free.</p>
+        
+        <div class="input-group">
+          <label for="api-key-input">OpenAI API Key</label>
+          <div class="input-wrapper">
+            <input type="password" id="api-key-input" placeholder="sk-proj-..." autocomplete="off">
+            <button id="toggle-key-visibility" class="visibility-btn">Show</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Key Security Mode</label>
+          <div class="custom-select" id="select-security-mode" data-value="session">
+            <div class="custom-select-trigger">
+              <span>Clear when Chrome Closes (Secure RAM)</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="chevron"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="custom-options">
+              <div class="custom-option selected" data-value="session">Clear when Chrome Closes (Secure RAM)</div>
+              <div class="custom-option" data-value="memory">Do Not Save (Enter key every time)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>AI Model</label>
+          <div class="custom-select" id="select-model" data-value="gpt-4o-mini">
+            <div class="custom-select-trigger">
+              <span>GPT-4o Mini (Fast & Cost-Efficient)</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="chevron"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="custom-options">
+              <div class="custom-option selected" data-value="gpt-4o-mini">GPT-4o Mini (Fast & Cost-Efficient)</div>
+              <div class="custom-option" data-value="gpt-4o">GPT-4o (Highly Creative & Advanced)</div>
+            </div>
+          </div>
+        </div>
+
+        <button id="save-settings-btn" class="btn primary-btn">Save Configuration</button>
+      </section>
+
+      <!-- 2. Loading View (Active on Startup / Reload) -->
+      <section id="loading-panel" class="panel">
+        <div class="spinner-container">
+          <div class="glowing-spinner"></div>
+          <span class="loading-text">AI Copilot is analyzing page content...</span>
+          <span class="loading-subtext">Fetching text and extracting key points</span>
+        </div>
+      </section>
+
+      <!-- 3. Dashboard/Results Panel (Shown once AI analysis completes) -->
+      <section id="dashboard-panel" class="panel hidden">
+        <!-- Navigation Tabs -->
+        <div class="tabs-header">
+          <button class="tab-btn active" data-tab="tab-insights">Insights</button>
+          <button class="tab-btn" data-tab="tab-draft">Email Draft</button>
+          <button class="tab-btn" data-tab="tab-manual">Manual Input</button>
+        </div>
+
+        <!-- Scrollable Tab Contents -->
+        <div class="tab-content-container">
+          <!-- Tab A: Page Insights -->
+          <div id="tab-insights" class="tab-panel">
+            <div class="section-card">
+              <h4>Summary</h4>
+              <p id="insight-summary" class="insight-text">Extracting summary...</p>
+            </div>
+            <div class="section-card">
+              <h4>Key Details</h4>
+              <div id="insight-points" class="insight-list"></div>
+            </div>
+            <div class="section-card">
+              <h4>Action Items</h4>
+              <div id="insight-actions" class="insight-list"></div>
+            </div>
+          </div>
+
+          <!-- Tab B: Email Draft -->
+          <div id="tab-draft" class="tab-panel hidden">
+            <!-- Tone Config & Regenerate Bar -->
+            <div class="draft-settings-bar">
+              <div class="custom-select mini-select" id="select-reply-tone" data-value="professional">
+                <div class="custom-select-trigger">
+                  <span>Professional & Formal</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="chevron"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <div class="custom-options">
+                  <div class="custom-option selected" data-value="professional">Professional</div>
+                  <div class="custom-option" data-value="friendly">Friendly</div>
+                  <div class="custom-option" data-value="persuasive">Persuasive</div>
+                  <div class="custom-option" data-value="concise">Concise</div>
+                </div>
+              </div>
+              <button id="regenerate-draft-btn" class="icon-btn font-size-10" title="Regenerate Draft">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+              </button>
+            </div>
+            
+            <div class="input-group">
+              <label for="reply-context">Focus Instruction (Optional)</label>
+              <textarea id="reply-context" placeholder="e.g. Accept offer, decline politely..." rows="2"></textarea>
+            </div>
+
+            <div class="draft-output-container">
+              <div id="draft-text" class="output-content">Generating draft...</div>
+            </div>
+          </div>
+
+          <!-- Tab C: Manual Input -->
+          <div id="tab-manual" class="tab-panel hidden">
+            <div class="section-card">
+              <h4>Analyze Custom Text</h4>
+              <p class="panel-desc">Paste article text, email threads, or details below to generate fresh insights and email drafts.</p>
+              
+              <div class="input-group" style="margin-top: 10px;">
+                <textarea id="manual-text-input" placeholder="Paste your text content here..." rows="6" style="min-height: 120px;"></textarea>
+              </div>
+              
+              <button id="analyze-manual-btn" class="btn primary-btn full-width" style="margin-top: 12px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather inline-icon"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                <span>Analyze Custom Text</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Copy Actions Panel at Bottom of Dashboard -->
+        <div class="dashboard-footer-actions">
+          <button id="copy-active-btn" class="btn primary-btn full-width">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather inline-icon"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span>Copy Active View</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="status-indicator">
+        <div id="status-dot" class="dot idle"></div>
+        <span id="status-text">Ready</span>
+      </div>
+      <div class="credits">Ayanlogix Analyzer Suite</div>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
